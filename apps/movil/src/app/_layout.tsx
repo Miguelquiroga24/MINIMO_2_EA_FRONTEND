@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/react';
 import { $user, authService, configureHttp, tokens } from '@studate/shared';
+import * as Notifications from 'expo-notifications';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -52,6 +53,18 @@ export default function RootLayout() {
       activarNotificaciones();
     }
   }, [user?._id]);
+
+  // Al tocar el aviso de un match (también con la app cerrada), se abre el chat de ese Date.
+  // Se espera a tener la sesión recuperada; después se borra la respuesta para no volver a abrirlo
+  const respuesta = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    const datos = respuesta?.notification.request.content.data;
+    if (!listo || !user || datos?.type !== 'match' || typeof datos.dateId !== 'string') {
+      return;
+    }
+    router.push(`/dates/${datos.dateId}`);
+    Notifications.clearLastNotificationResponse();
+  }, [listo, user, respuesta, router]);
 
   if (!listo) {
     return (
