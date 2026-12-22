@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { environment } from '@/config/environment';
+import { activarNotificaciones } from '@/config/notificaciones';
 import { sesionStore } from '@/config/sesion';
 
 // El cliente HTTP es compartido con la web, así que la app le dice cómo es su plataforma: la URL de la
@@ -43,6 +44,14 @@ export default function RootLayout() {
       router.replace('/orla');
     }
   }, [listo, user, segments, router]);
+
+  // Con sesión, se activan las notificaciones push: permiso, token de Expo y envío a la API.
+  // Depende del _id y no del objeto entero, para no repetirlo cada vez que se edita el perfil
+  useEffect(() => {
+    if (user?._id) {
+      activarNotificaciones();
+    }
+  }, [user?._id]);
 
   if (!listo) {
     return (
